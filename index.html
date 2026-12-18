@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>予想して動かすラボ ― 面積とグラフ</title>
+<meta name="description" content="予想する、動かす、理由を言葉にする。三角形・平行四辺形の面積と一次関数のグラフを、スライダーとドラッグで確かめる教室用アプリ。">
+<meta property="og:title" content="予想して動かすラボ ― 面積とグラフ">
+<meta property="og:description" content="予想する→動かす→理由を言葉にする。面積とグラフの「変わらないもの」を見つける教室用アプリ。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jkj7vv2nd7-lang.github.io/predict-and-move-lab/og.jpg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{
+  --bg:#fdf8ee; --card:#ffffff; --ink:#2b2620; --muted:#6f6455;
+  --accent:#c75b39; --accent2:#2e7d6b; --accent-soft:#fbe9df;
+  --line:#e4d8c4; --good:#2e7d6b; --bad:#b0483e; --chip:#f3ead8;
+  --shadow:0 4px 18px rgba(90,64,32,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1d1a16; --card:#2a251f; --ink:#f2ead9; --muted:#b8ab94;
+    --accent:#e88a63; --accent2:#5fc4ab; --accent-soft:#3d2c22;
+    --line:#453b2e; --good:#5fc4ab; --bad:#e88a7d; --chip:#38302a;
+    --shadow:0 4px 18px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:19px;line-height:1.65}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 48px}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
+header.top h1{font-size:24px;margin:0;letter-spacing:.02em}
+header.top .sub{color:var(--muted);font-size:14px}
+.spacer{flex:1}
+.iconbtn{appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:14px;min-width:52px;height:52px;font-size:22px;cursor:pointer;padding:0 12px}
+.iconbtn:active{transform:scale(.96)}
+.tabs{display:flex;gap:10px;margin:4px 0 12px}
+.tab{flex:1;appearance:none;border:2px solid var(--line);background:var(--card);color:var(--muted);
+  border-radius:16px;padding:12px 6px;font-size:19px;font-weight:700;cursor:pointer;font-family:inherit}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.progress{display:flex;align-items:center;gap:8px;margin:2px 2px 12px;color:var(--muted);font-size:15px}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);background:var(--card);padding:0;cursor:pointer}
+.dot.done{background:var(--accent2);border-color:var(--accent2)}
+.dot.now{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;
+  padding:18px 18px 20px;box-shadow:var(--shadow)}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.step{flex:1;text-align:center;font-size:15px;font-weight:700;color:var(--muted);
+  background:var(--chip);border-radius:999px;padding:7px 2px}
+.step.now{background:var(--accent);color:#fff}
+.step.done{background:var(--accent2);color:#fff}
+.qtext{font-size:23px;font-weight:700;line-height:1.55;margin:4px 0 6px}
+.guide{font-size:18px;color:var(--muted);margin:0 0 12px}
+.guide b{color:var(--accent)}
+.predchip{display:none;background:var(--chip);border-radius:999px;padding:6px 16px;
+  font-size:16px;font-weight:700;margin:0 0 12px}
+.predchip.show{display:inline-block}
+.stagebox{border:2px solid var(--line);border-radius:16px;background:var(--bg);
+  padding:6px;margin-bottom:14px;touch-action:none}
+.stagebox svg{display:block;width:100%;height:auto}
+.choices{display:grid;gap:10px;margin:6px 0 14px}
+.choice{appearance:none;text-align:left;font-family:inherit;font-size:20px;font-weight:700;
+  background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:16px;
+  padding:16px 18px;min-height:66px;cursor:pointer;line-height:1.45}
+.choice:active{transform:scale(.99)}
+.choice.picked{border-color:var(--accent);background:var(--accent-soft)}
+.choice.correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.choice.wrong{border-color:var(--bad);opacity:.75}
+.choice:disabled{cursor:default}
+.sliderrow{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
+.sliderrow .lab{font-size:16px;font-weight:700;color:var(--muted);white-space:nowrap}
+input[type=range]{flex:1;height:48px;accent-color:var(--accent);cursor:pointer}
+input[type=range]:disabled{opacity:.35;cursor:default}
+.readout{font-size:20px;font-weight:700;text-align:center;background:var(--chip);
+  border-radius:14px;padding:10px 8px;margin:8px 0 14px;line-height:1.5}
+.bigbtn{appearance:none;width:100%;font-family:inherit;font-size:21px;font-weight:800;
+  background:var(--accent);color:#fff;border:none;border-radius:16px;padding:17px 10px;
+  min-height:68px;cursor:pointer}
+.bigbtn:disabled{background:var(--line);color:var(--muted);cursor:default}
+.bigbtn.sub{background:var(--card);color:var(--accent);border:3px solid var(--accent)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}
+  50%{box-shadow:0 0 0 12px transparent}}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){
+  .pulse{animation:none;outline:4px solid var(--accent);outline-offset:3px}
+}
+.feedback{border-radius:16px;padding:16px 18px;margin:0 0 14px;font-size:19px;
+  background:color-mix(in srgb,var(--good) 12%,var(--card));border:2px solid var(--good)}
+.feedback p{margin:0 0 8px}
+.feedback p:last-child{margin-bottom:0}
+textarea{width:100%;font-family:inherit;font-size:18px;line-height:1.6;color:var(--ink);
+  background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;min-height:84px;resize:vertical}
+.notelab{font-size:16px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+details.settings{margin-top:16px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:4px 16px}
+details.settings summary{font-size:17px;font-weight:700;color:var(--muted);padding:12px 0;cursor:pointer;list-style:none}
+details.settings summary::-webkit-details-marker{display:none}
+.setrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:17px}
+.setrow .spacer{flex:1}
+.toggle{appearance:none;font-family:inherit;font-size:16px;font-weight:700;border-radius:999px;
+  border:2px solid var(--line);background:var(--chip);color:var(--muted);padding:9px 20px;min-height:48px;cursor:pointer}
+.toggle[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.smallbtn{appearance:none;font-family:inherit;font-size:16px;font-weight:700;border-radius:12px;
+  border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;min-height:48px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(20,14,8,.55);display:none;
+  align-items:flex-start;justify-content:center;padding:28px 14px;z-index:50;overflow:auto}
+.overlay.show{display:flex}
+.panel{background:var(--card);color:var(--ink);border-radius:20px;max-width:640px;width:100%;
+  padding:22px 22px 26px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 12px;font-size:23px}
+.panel p,.panel li{font-size:18px}
+.panel ol{padding-left:1.4em;margin:8px 0}
+.var{font-family:"Times New Roman","Hiragino Mincho ProN","Noto Serif JP",serif;font-style:italic}
+sup{font-size:.62em}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .12em;line-height:1.15}
+.frac .num{border-bottom:2px solid currentColor;padding:0 .28em}
+.frac .den{padding:0 .28em}
+footer{color:var(--muted);font-size:14px;text-align:center;margin-top:22px;line-height:1.7}
+footer a{color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <div>
+      <h1>予想して動かすラボ</h1>
+      <div class="sub">予想する → 動かす → 理由を言葉にする</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="helpBtn" aria-label="使い方">？</button>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="モード">
+    <button class="tab" id="tab-area" role="tab" aria-selected="true">面積</button>
+    <button class="tab" id="tab-graph" role="tab" aria-selected="false">グラフ</button>
+  </div>
+
+  <div class="progress" id="progress" aria-label="問題の進み具合"></div>
+
+  <main class="card" id="card">
+    <div class="steps" id="steps" aria-label="段階">
+      <div class="step" data-step="1">1 予想する</div>
+      <div class="step" data-step="2">2 動かす</div>
+      <div class="step" data-step="3">3 理由を言う</div>
+    </div>
+    <p class="qtext" id="qtext"></p>
+    <p class="guide" id="guide" aria-live="polite"></p>
+    <span class="predchip" id="predchip"></span>
+    <div class="stagebox" id="stagebox"></div>
+    <div id="actionArea"></div>
+  </main>
+
+  <details class="settings" id="settings">
+    <summary>設定（音・はじめから）</summary>
+    <div class="setrow"><span>効果音</span><span class="spacer"></span>
+      <button class="toggle" id="soundToggle" aria-pressed="true">音 ON</button></div>
+    <div class="setrow"><span>このモードをはじめから</span><span class="spacer"></span>
+      <button class="smallbtn" id="resetMode">リセット</button></div>
+    <div class="setrow"><span>先生向けマニュアル</span><span class="spacer"></span>
+      <a class="smallbtn" href="manual.html" style="text-decoration:none;display:inline-flex;align-items:center">開く</a></div>
+  </details>
+
+  <footer>
+    予想が外れても大丈夫。動かして確かめたことが、いちばんの学びです。<br>
+    <a href="manual.html">先生向けマニュアル</a>
+  </footer>
+</div>
+
+<div class="overlay" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="panel">
+    <h2 id="helpTitle">使い方</h2>
+    <p>このラボでは、どの問題も同じ3段階で進みます。</p>
+    <ol>
+      <li><b>予想する</b> ― 動かす前に、どうなると思うか選びます。</li>
+      <li><b>動かす</b> ― スライダーや指のドラッグで図形やグラフを動かし、予想と比べます。</li>
+      <li><b>理由を言う</b> ― なぜそうなるのか、理由を選びます。自分の言葉でも書けます。</li>
+    </ol>
+    <p>面積モードでは、三角形や平行四辺形の頂点を横に動かします。グラフモードでは、<span class="var">y</span>＝<span class="var">a</span><span class="var">x</span>＋<span class="var">b</span> の <span class="var">b</span> を変えます。「変わらないもの」を見つけるのが目標です。</p>
+    <p>予想が外れても次へ進めます。外れた予想こそ、確かめる理由になります。</p>
+    <button class="bigbtn" id="helpClose">わかった</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- data ---------- */
+const AREA_PROBLEMS=[
+ {kind:"triangle",base:6,height:4,
+  q:"底辺6cm、高さ4cmの三角形があります。頂点を、底辺に平行な直線の上で左右に動かすと、面積はどうなるでしょう？"},
+ {kind:"triangle",base:8,height:3,
+  q:"底辺8cm、高さ3cmの三角形です。頂点を横に大きく動かして、細長い三角形にしたら、面積はどうなるでしょう？"},
+ {kind:"triangle",base:5,height:6,
+  q:"底辺5cm、高さ6cmの背の高い三角形です。頂点を横に動かすと、面積はどうなるでしょう？"},
+ {kind:"parallelogram",base:7,height:4,
+  q:"底辺7cm、高さ4cmの平行四辺形です。上の辺を横にずらして、斜めに倒していくと、面積はどうなるでしょう？"}
+];
+const GRAPH_PROBLEMS=[
+ {a:1, aHtml:'<span class="var">x</span>', aName:"1"},
+ {a:2, aHtml:'2<span class="var">x</span>', aName:"2"},
+ {a:-1,aHtml:'−<span class="var">x</span>', aName:"−1"},
+ {a:0.5,aHtml:'<span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="var">x</span>', aName:"2分の1"}
+];
+const PRED_AREA=["大きくなる","変わらない","小さくなる"];
+const REASON_AREA_TRI=["辺の長さが変わらないから","底辺も高さも変わらないから","三角形の形が変わらないから"];
+const REASON_AREA_PARA=["辺の長さが変わらないから","底辺も高さも変わらないから","平行四辺形の形が変わらないから"];
+const PRED_GRAPH=["傾きが変わる","形はそのまま、上下に動く","左右に動く"];
+const REASON_GRAPH=["<span class=\"var\">b</span> が大きくなると、傾きも大きくなるから",
+ "<span class=\"var\">x</span> の係数が変わらないから傾きはそのままで、<span class=\"var\">b</span> の分だけ上下に動く",
+ "<span class=\"var\">b</span> の分だけ、左右にずれるから"];
+
+/* ---------- state ---------- */
+function freshProblem(){return {stage:1,pred:null,reason:null,value:0,moved:0,done:false};}
+const state={
+  mode:"area",
+  area:{idx:0,probs:AREA_PROBLEMS.map(freshProblem)},
+  graph:{idx:0,probs:GRAPH_PROBLEMS.map(freshProblem)},
+  sound:true
+};
+try{
+  const s=localStorage.getItem("yosou_lab_sound_v1");
+  if(s!==null) state.sound=(s==="1");
+}catch(e){}
+let notes={};
+try{ notes=JSON.parse(localStorage.getItem("yosou_lab_notes_v1")||"{}")||{}; }catch(e){ notes={}; }
+
+/* ---------- sound ---------- */
+let audioCtx=null;
+function beep(freq,dur,delay){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    const t=audioCtx.currentTime+(delay||0);
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type="sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.12,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t+dur+0.05);
+  }catch(e){}
+}
+const sndPick =()=>beep(1318,0.14,0);
+const sndNext =()=>{beep(1318,0.14,0);beep(1760,0.18,0.1);};
+const sndGood =()=>{beep(1318,0.16,0);beep(1568,0.16,0.12);beep(2093,0.26,0.24);};
+const sndSoft =()=>beep(1046,0.18,0);
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+function fmt(n){ return (Math.round(n*10)/10).toString().replace("-", "−"); }
+function cur(){ return state[state.mode]; }
+function prob(){ return cur().probs[cur().idx]; }
+function areaOf(p){ return p.kind==="triangle" ? p.base*p.height/2 : p.base*p.height; }
+
+/* ---------- SVG: area ---------- */
+function areaSVG(p,offsetCm){
+  const W=660,H=430,unit=Math.min(520/(p.base+5),250/p.height);
+  const cx=W/2, baseY=H-78, topY=baseY-p.height*unit;
+  const bx1=cx-p.base*unit/2, bx2=cx+p.base*unit/2;
+  const tx=cx+offsetCm*unit;
+  let shape, topLine, handle;
+  if(p.kind==="triangle"){
+    shape='<polygon points="'+bx1+','+baseY+' '+bx2+','+baseY+' '+tx+','+topY+'" fill="rgba(199,91,57,.28)" stroke="#c75b39" stroke-width="4" stroke-linejoin="round"/>';
+    handle='<circle cx="'+tx+'" cy="'+topY+'" r="17" fill="#c75b39" stroke="#fff" stroke-width="4"/>';
+  }else{
+    shape='<polygon points="'+bx1+','+baseY+' '+bx2+','+baseY+' '+(bx2+offsetCm*unit)+','+topY+' '+(bx1+offsetCm*unit)+','+topY+'" fill="rgba(46,125,107,.26)" stroke="#2e7d6b" stroke-width="4" stroke-linejoin="round"/>';
+    handle='<circle cx="'+(bx1+offsetCm*unit)+'" cy="'+topY+'" r="17" fill="#2e7d6b" stroke="#fff" stroke-width="4"/>'
+          +'<circle cx="'+(bx2+offsetCm*unit)+'" cy="'+topY+'" r="17" fill="#2e7d6b" stroke="#fff" stroke-width="4"/>';
+  }
+  let grid="";
+  for(let gx=cx%unit; gx<W; gx+=unit) grid+='<line x1="'+gx+'" y1="18" x2="'+gx+'" y2="'+(H-40)+'" stroke="currentColor" stroke-opacity=".08"/>';
+  for(let gy=baseY%unit; gy<H-40; gy+=unit) grid+='<line x1="14" y1="'+gy+'" x2="'+(W-14)+'" y2="'+gy+'" stroke="currentColor" stroke-opacity=".08"/>';
+  const hx=(p.kind==="triangle")?tx:bx1+offsetCm*unit;
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="図形" data-unit="'+unit+'" data-cx="'+cx+'">'
+    +grid
+    +'<line x1="24" y1="'+topY+'" x2="'+(W-24)+'" y2="'+topY+'" stroke="#2e7d6b" stroke-width="3" stroke-dasharray="10 8"/>'
+    +'<text x="'+(W-28)+'" y="'+(topY-12)+'" text-anchor="end" font-size="21" fill="currentColor" opacity=".65">底辺に平行な直線</text>'
+    +shape
+    +'<line x1="'+hx+'" y1="'+topY+'" x2="'+hx+'" y2="'+baseY+'" stroke="currentColor" stroke-width="3" stroke-dasharray="7 6" opacity=".7"/>'
+    +'<path d="M '+hx+' '+(baseY-20)+' h 20 v 20" fill="none" stroke="currentColor" stroke-width="3" opacity=".7"/>'
+    +'<text x="'+(hx+30)+'" y="'+((topY+baseY)/2)+'" font-size="23" font-weight="700" fill="currentColor">高さ '+p.height+'cm</text>'
+    +'<text x="'+cx+'" y="'+(baseY+42)+'" text-anchor="middle" font-size="23" font-weight="700" fill="currentColor">底辺 '+p.base+'cm</text>'
+    +handle+'</svg>';
+}
+
+/* ---------- SVG: graph ---------- */
+function graphSVG(gp,b,showStairs){
+  const W=560,H=560,c=280,u=60,R=4;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="グラフ" data-unit="'+u+'" data-c="'+c+'">';
+  for(let i=-R;i<=R;i++){
+    s+='<line x1="'+(c+i*u)+'" y1="24" x2="'+(c+i*u)+'" y2="'+(H-24)+'" stroke="currentColor" stroke-opacity="'+(i===0?0:.1)+'"/>';
+    s+='<line x1="24" y1="'+(c-i*u)+'" x2="'+(W-24)+'" y2="'+(c-i*u)+'" stroke="currentColor" stroke-opacity="'+(i===0?0:.1)+'"/>';
+    if(i!==0){
+      s+='<text x="'+(c+i*u)+'" y="'+(c+30)+'" text-anchor="middle" font-size="19" fill="currentColor" opacity=".6">'+fmt(i)+'</text>';
+      s+='<text x="'+(c-14)+'" y="'+(c-i*u+6)+'" text-anchor="end" font-size="19" fill="currentColor" opacity=".6">'+fmt(i)+'</text>';
+    }
+  }
+  s+='<line x1="24" y1="'+c+'" x2="'+(W-24)+'" y2="'+c+'" stroke="currentColor" stroke-width="3"/>';
+  s+='<line x1="'+c+'" y1="24" x2="'+c+'" y2="'+(H-24)+'" stroke="currentColor" stroke-width="3"/>';
+  s+='<text x="'+(W-34)+'" y="'+(c-14)+'" font-size="24" font-style="italic" font-family="Times New Roman,serif" fill="currentColor">x</text>';
+  s+='<text x="'+(c+14)+'" y="44" font-size="24" font-style="italic" font-family="Times New Roman,serif" fill="currentColor">y</text>';
+  if(b!==0){
+    const y1=gp.a*(-R)+b, y2=gp.a*R+b;
+    s+='<line x1="'+(c-R*u)+'" y1="'+(c-y1*u)+'" x2="'+(c+R*u)+'" y2="'+(c-y2*u)+'" stroke="currentColor" stroke-opacity=".3" stroke-width="3" stroke-dasharray="8 8"/>';
+    const y01=gp.a*(-R), y02=gp.a*R;
+    s+='<line x1="'+(c-R*u)+'" y1="'+(c-y01*u)+'" x2="'+(c+R*u)+'" y2="'+(c-y02*u)+'" stroke="#2e7d6b" stroke-opacity=".45" stroke-width="4"/>';
+  }
+  const ly1=gp.a*(-R)+b, ly2=gp.a*R+b;
+  s+='<clipPath id="gclip"><rect x="24" y="24" width="'+(W-48)+'" height="'+(H-48)+'"/></clipPath>';
+  s+='<g clip-path="url(#gclip)"><line x1="'+(c-R*u)+'" y1="'+(c-ly1*u)+'" x2="'+(c+R*u)+'" y2="'+(c-ly2*u)+'" stroke="#c75b39" stroke-width="6" stroke-linecap="round"/></g>';
+  if(showStairs){
+    const sx=c+0.5*u, sy=c-(gp.a*0.5+b)*u;
+    s+='<path d="M '+sx+' '+sy+' h '+u+' v '+(-gp.a*u)+'" fill="none" stroke="#2e7d6b" stroke-width="4" stroke-dasharray="8 6"/>';
+    s+='<text x="'+(sx+u/2)+'" y="'+(sy+30)+'" text-anchor="middle" font-size="19" font-weight="700" fill="#2e7d6b">右へ1</text>';
+    s+='<text x="'+(sx+u+10)+'" y="'+(sy-gp.a*u/2)+'" font-size="19" font-weight="700" fill="#2e7d6b">上へ'+fmt(gp.a)+'</text>';
+  }
+  s+='<circle cx="'+c+'" cy="'+(c-b*u)+'" r="13" fill="#c75b39" stroke="#fff" stroke-width="4"/>';
+  s+='<text x="'+(c+22)+'" y="'+(c-b*u+7)+'" font-size="22" font-weight="700" fill="currentColor">(0, '+fmt(b)+')</text>';
+  return s+'</svg>';
+}
+function eqHtml(gp,b){
+  let tail="";
+  if(b>0) tail="＋"+fmt(b); else if(b<0) tail="−"+fmt(-b);
+  return '<span class="var">y</span>＝'+gp.aHtml+tail;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const mode=state.mode, c=cur(), st=prob();
+  $("tab-area").setAttribute("aria-selected", mode==="area"?"true":"false");
+  $("tab-graph").setAttribute("aria-selected", mode==="graph"?"true":"false");
+  const total=c.probs.length;
+  let ph='<span>'+(mode==="area"?"面積":"グラフ")+'　'+(c.idx+1)+'／'+total+'問</span>';
+  c.probs.forEach((p,i)=>{
+    ph+='<button class="dot'+(p.done?" done":"")+(i===c.idx?" now":"")+'" data-goto="'+i+'" aria-label="第'+(i+1)+'問へ"></button>';
+  });
+  $("progress").innerHTML=ph;
+  document.querySelectorAll("[data-goto]").forEach(btn=>{
+    btn.addEventListener("click",()=>{ c.idx=+btn.dataset.goto; sndPick(); render(); });
+  });
+  document.querySelectorAll("#steps .step").forEach(el=>{
+    const n=+el.dataset.step;
+    el.className="step"+(n===st.stage?" now":(n<st.stage||st.done?" done":""));
+  });
+
+  let q, guide, stageHtml, predText=null;
+  if(mode==="area"){
+    const p=AREA_PROBLEMS[c.idx];
+    q=p.q;
+    stageHtml=areaSVG(p, st.value);
+    if(st.pred!==null) predText="あなたの予想：「"+PRED_AREA[st.pred]+"」";
+    guide = st.stage===1 ? "まず<b>予想</b>を選んでください。動かすのは、そのあとです。"
+      : st.stage===2 ? "頂点を<b>指でドラッグ</b>するか、スライダーを動かしてください。面積の式に注目です。"
+      : "なぜそうなるのでしょう。<b>理由</b>を選んでください。";
+  }else{
+    const gp=GRAPH_PROBLEMS[c.idx];
+    q='グラフ <span class="var">y</span>＝'+gp.aHtml+'＋<span class="var">b</span> で、<span class="var">b</span> の値を変えると、グラフはどう動くでしょう？';
+    stageHtml=graphSVG(gp, st.value, st.stage>=2);
+    if(st.pred!==null) predText="あなたの予想：「"+PRED_GRAPH[st.pred].replace(/<[^>]+>/g,"")+"」";
+    guide = st.stage===1 ? "まず<b>予想</b>を選んでください。動かすのは、そのあとです。"
+      : st.stage===2 ? "スライダーで <b><span class=\"var\">b</span></b> を動かしてください。直線を指で上下にドラッグしても動きます。"
+      : "なぜそうなるのでしょう。<b>理由</b>を選んでください。";
+  }
+  $("qtext").innerHTML=q;
+  $("guide").innerHTML=guide;
+  const chip=$("predchip");
+  if(predText && st.stage>=2){ chip.textContent=predText; chip.classList.add("show"); }
+  else chip.classList.remove("show");
+  $("stagebox").innerHTML=stageHtml;
+  renderActions();
+  bindDrag();
+}
+
+function choicesHtml(list,picked,correctIdx,showResult){
+  return '<div class="choices">'+list.map((t,i)=>{
+    let cls="choice";
+    if(showResult){
+      if(i===correctIdx) cls+=" correct";
+      else if(i===picked) cls+=" wrong";
+    }else if(i===picked) cls+=" picked";
+    const mark=showResult?(i===correctIdx?"○ ":(i===picked?"× ":"")):"";
+    return '<button class="'+cls+'" data-choice="'+i+'"'+(showResult?" disabled":"")+'>'+mark+t+'</button>';
+  }).join("")+'</div>';
+}
+
+function renderActions(){
+  const mode=state.mode, c=cur(), st=prob(), area=$("actionArea");
+  if(st.stage===1){
+    const list=mode==="area"?PRED_AREA:PRED_GRAPH;
+    area.innerHTML=choicesHtml(list,st.pred,-1,false)
+      +'<button class="bigbtn'+(st.pred!==null?" pulse":"")+'" id="toStage2" '+(st.pred===null?"disabled":"")+'>'
+      +(st.pred===null?"予想を選んでください":"動かして確かめる →")+'</button>';
+    area.querySelectorAll("[data-choice]").forEach(b=>b.addEventListener("click",()=>{
+      st.pred=+b.dataset.choice; sndPick(); render();
+    }));
+    const nx=$("toStage2");
+    if(nx) nx.addEventListener("click",()=>{ st.stage=2; sndNext(); render();
+      const sl=$("slider"); if(sl) sl.focus(); });
+    return;
+  }
+  if(st.stage===2){
+    let sliderHtml, readout;
+    if(mode==="area"){
+      const p=AREA_PROBLEMS[c.idx], A=areaOf(p);
+      sliderHtml='<div class="sliderrow"><span class="lab">左</span>'
+        +'<input type="range" id="slider" min="-4" max="4" step="0.1" value="'+st.value+'" aria-label="頂点の位置">'
+        +'<span class="lab">右</span></div>';
+      readout = p.kind==="triangle"
+        ? '面積＝'+p.base+'×'+p.height+'÷2＝'+fmt(A)+'cm<sup>2</sup>　形が変わっても、この式のままです'
+        : '面積＝'+p.base+'×'+p.height+'＝'+fmt(A)+'cm<sup>2</sup>　倒しても、この式のままです';
+    }else{
+      const gp=GRAPH_PROBLEMS[c.idx];
+      sliderHtml='<div class="sliderrow"><span class="lab"><span class="var">b</span>＝−2</span>'
+        +'<input type="range" id="slider" min="-2" max="2" step="0.5" value="'+st.value+'" aria-label="bの値">'
+        +'<span class="lab">2</span></div>';
+      readout=eqHtml(gp,st.value)+'　<span class="var">b</span>＝'+fmt(st.value)+'　傾きは '+gp.aName+' のままです';
+    }
+    const enough = mode==="area" ? st.moved>=1 : Math.abs(st.value)>=1;
+    area.innerHTML=sliderHtml+'<div class="readout" id="readout">'+readout+'</div>'
+      +'<button class="bigbtn'+(enough?" pulse":"")+'" id="toStage3" '+(enough?"":"disabled")+'>'
+      +(enough?"理由を考える →":(mode==="area"?"もっと大きく動かしてみよう":"b を 1 以上（または −1 以下）にしてみよう"))+'</button>';
+    const sl=$("slider");
+    sl.addEventListener("input",()=>{
+      st.value=parseFloat(sl.value);
+      if(mode==="area") st.moved=Math.max(st.moved,Math.abs(st.value));
+      refreshStageOnly();
+    });
+    const nx=$("toStage3");
+    if(nx) nx.addEventListener("click",()=>{ st.stage=3; sndNext(); render(); });
+    return;
+  }
+  /* stage 3 */
+  const mode2=mode, c2=c;
+  let reasons, correct=1, explain;
+  if(mode2==="area"){
+    const p=AREA_PROBLEMS[c2.idx], A=areaOf(p);
+    reasons=p.kind==="triangle"?REASON_AREA_TRI:REASON_AREA_PARA;
+    explain="底辺は "+p.base+"cm、高さは "+p.height+"cm のまま変わりません。だから面積は "
+      +(p.kind==="triangle"? p.base+"×"+p.height+"÷2" : p.base+"×"+p.height)
+      +"＝"+fmt(A)+"cm<sup>2</sup> で、形が変わっても変わりません。";
+  }else{
+    const gp=GRAPH_PROBLEMS[c2.idx];
+    reasons=REASON_GRAPH;
+    explain="<span class=\"var\">x</span> の係数は "+gp.aName+" のままなので、傾きは変わりません。"
+      +"<span class=\"var\">b</span> は <span class=\"var\">y</span> 切片（<span class=\"var\">x</span>＝0 のときの <span class=\"var\">y</span> の値）なので、"
+      +"直線全体が <span class=\"var\">b</span> の分だけ上下に動きます。";
+  }
+  const answered=st.reason!==null;
+  let html=choicesHtml(reasons,st.reason,correct,answered);
+  if(answered){
+    const predOk=st.pred===1, reasonOk=st.reason===correct;
+    html+='<div class="feedback" aria-live="polite">'
+      +'<p><b>'+(reasonOk?"その通りです。":"おしい！○ が正解です。")+'</b> '
+      +(predOk?"予想もその通りでしたね。":"予想とは違いましたね。動かして確かめられたのが大事です。")+'</p>'
+      +'<p>'+explain+'</p></div>';
+    const key=mode2+"-"+c2.idx;
+    html+='<p class="notelab">自分の言葉で書いてみよう（書かなくても進めます）</p>'
+      +'<textarea id="noteText" placeholder="例：底辺と高さが同じだから、面積も同じになる。">'
+      +escapeHtml(notes[key]||"")+'</textarea>';
+    const isLast=c2.idx>=c2.probs.length-1;
+    const allDone=c2.probs.every(p=>p.done);
+    html+='<div style="height:14px"></div>';
+    if(!isLast) html+='<button class="bigbtn pulse" id="nextProb">次の問題へ →</button>';
+    else if(allDone) html+='<button class="bigbtn pulse" id="toOtherMode">'
+      +(mode2==="area"?"グラフモードへ →":"面積モードへ →")+'</button>';
+    else html+='<button class="bigbtn pulse" id="nextProb">残りの問題へ →</button>';
+    html+='<div style="height:10px"></div><button class="bigbtn sub" id="retryProb">この問題をもう一度</button>';
+  }
+  area.innerHTML=html;
+  if(!answered){
+    area.querySelectorAll("[data-choice]").forEach(b=>b.addEventListener("click",()=>{
+      st.reason=+b.dataset.choice; st.done=true;
+      if(st.reason===1) sndGood(); else sndSoft();
+      render();
+    }));
+  }else{
+    const ta=$("noteText"), key=mode2+"-"+c2.idx;
+    if(ta) ta.addEventListener("input",()=>{
+      notes[key]=ta.value;
+      try{ localStorage.setItem("yosou_lab_notes_v1",JSON.stringify(notes)); }catch(e){}
+    });
+    const np=$("nextProb");
+    if(np) np.addEventListener("click",()=>{
+      let n=c2.idx+1;
+      if(n>=c2.probs.length){ n=c2.probs.findIndex(p=>!p.done); if(n<0)n=0; }
+      c2.idx=n; sndNext(); render(); window.scrollTo({top:0,behavior:"smooth"});
+    });
+    const om=$("toOtherMode");
+    if(om) om.addEventListener("click",()=>{
+      state.mode=(mode2==="area"?"graph":"area"); sndNext(); render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    const rt=$("retryProb");
+    if(rt) rt.addEventListener("click",()=>{
+      c2.probs[c2.idx]=freshProblem(); sndPick(); render();
+    });
+  }
+}
+function escapeHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* stage-only refresh while sliding/dragging (keeps slider focus) */
+function refreshStageOnly(){
+  const mode=state.mode,c=cur(),st=prob();
+  if(mode==="area"){
+    $("stagebox").innerHTML=areaSVG(AREA_PROBLEMS[c.idx],st.value);
+  }else{
+    $("stagebox").innerHTML=graphSVG(GRAPH_PROBLEMS[c.idx],st.value,true);
+    const gp=GRAPH_PROBLEMS[c.idx];
+    const ro=$("readout");
+    if(ro) ro.innerHTML=eqHtml(gp,st.value)+'　<span class="var">b</span>＝'+fmt(st.value)+'　傾きは '+gp.aName+' のままです';
+  }
+  bindDrag();
+  const enough=mode==="area"?st.moved>=1:Math.abs(st.value)>=1;
+  const btn=$("toStage3");
+  if(btn && enough && btn.disabled){
+    btn.disabled=false; btn.classList.add("pulse"); btn.textContent="理由を考える →"; sndPick();
+  }
+}
+
+/* ---------- drag (window-side handlers) ---------- */
+let drag=null;
+function bindDrag(){
+  const box=$("stagebox");
+  box.onpointerdown=function(e){
+    const st=prob();
+    if(st.stage!==2) return;
+    const svg=box.querySelector("svg"); if(!svg) return;
+    const rect=svg.getBoundingClientRect();
+    drag={mode:state.mode,rect:rect,
+      vbW:svg.viewBox.baseVal.width, vbH:svg.viewBox.baseVal.height,
+      unit:parseFloat(svg.dataset.unit),
+      cx:parseFloat(svg.dataset.cx||svg.dataset.c),
+      startX:e.clientX,startY:e.clientY,startVal:st.value};
+    e.preventDefault();
+  };
+}
+window.addEventListener("pointermove",function(e){
+  if(!drag) return;
+  const st=prob();
+  const scaleX=drag.vbW/drag.rect.width, scaleY=drag.vbH/drag.rect.height;
+  if(drag.mode==="area"){
+    const dxCm=(e.clientX-drag.startX)*scaleX/drag.unit;
+    st.value=Math.max(-4,Math.min(4,Math.round((drag.startVal+dxCm)*10)/10));
+    st.moved=Math.max(st.moved,Math.abs(st.value));
+  }else{
+    const dyB=-(e.clientY-drag.startY)*scaleY/drag.unit;
+    st.value=Math.max(-2,Math.min(2,Math.round((drag.startVal+dyB)*2)/2));
+  }
+  const sl=$("slider"); if(sl) sl.value=st.value;
+  refreshStageOnly();
+});
+window.addEventListener("pointerup",function(){ drag=null; });
+window.addEventListener("pointercancel",function(){ drag=null; });
+
+/* ---------- chrome ---------- */
+$("tab-area").addEventListener("click",()=>{state.mode="area";sndPick();render();});
+$("tab-graph").addEventListener("click",()=>{state.mode="graph";sndPick();render();});
+const sndBtn=$("soundToggle");
+function syncSoundBtn(){
+  sndBtn.setAttribute("aria-pressed",state.sound?"true":"false");
+  sndBtn.textContent=state.sound?"音 ON":"音 OFF";
+}
+sndBtn.addEventListener("click",()=>{
+  state.sound=!state.sound; syncSoundBtn();
+  try{localStorage.setItem("yosou_lab_sound_v1",state.sound?"1":"0");}catch(e){}
+  if(state.sound) sndPick();
+});
+syncSoundBtn();
+$("resetMode").addEventListener("click",()=>{
+  const c=cur();
+  c.probs=c.probs.map(freshProblem); c.idx=0; sndPick(); render();
+});
+const overlay=$("helpOverlay");
+$("helpBtn").addEventListener("click",()=>{
+  overlay.classList.add("show");
+  $("app").setAttribute("inert","");
+  $("helpClose").focus();
+});
+function closeHelp(){
+  overlay.classList.remove("show");
+  $("app").removeAttribute("inert");
+  $("helpBtn").focus();
+}
+$("helpClose").addEventListener("click",closeHelp);
+overlay.addEventListener("click",e=>{ if(e.target===overlay) closeHelp(); });
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && overlay.classList.contains("show")) closeHelp();
+});
+render();
+</script>
+</body>
+</html>

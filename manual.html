@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>先生向けマニュアル ― 予想して動かすラボ</title>
+<meta name="description" content="予想して動かすラボの先生向けマニュアル。授業の流れと各モードのねらい。">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+body{margin:0;background:#fdf8ee;color:#2b2620;font-size:18px;line-height:1.8;
+ font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+@media (prefers-color-scheme: dark){body{background:#1d1a16;color:#f2ead9}}
+.wrap{max-width:720px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:27px} h2{font-size:22px;margin-top:34px;border-bottom:3px solid #c75b39;padding-bottom:6px}
+.var{font-family:"Times New Roman","Hiragino Mincho ProN",serif;font-style:italic}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .12em;line-height:1.15}
+.frac .num{border-bottom:2px solid currentColor;padding:0 .28em}.frac .den{padding:0 .28em}
+a{color:#c75b39} .back{display:inline-block;margin-bottom:10px;font-weight:700}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #cbbfa5;padding:9px 12px;text-align:left;font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← ラボに戻る</a>
+<h1>先生向けマニュアル ― 予想して動かすラボ</h1>
+<p>「予想する → 動かす → 理由を言葉にする」の3段階を、面積とグラフの両方で繰り返す教室用アプリです。予想を選ぶまで図形は動かせず、十分に動かすまで理由の選択へ進めません。予想が外れても次へ進める作りで、「外れた予想こそ確かめる理由になる」ことを大切にしています。</p>
+
+<h2>授業の流れ（1問あたり5〜8分）</h2>
+<ol>
+<li><b>予想する</b>：問題を読み、3択から予想を選びます。手を挙げて学級全体で分布を確かめてから選ばせると、対立が生まれます。</li>
+<li><b>動かす</b>：スライダーや指のドラッグで図形・グラフを動かします。面積の式や傾きの階段など、「変わらないもの」の表示に注目させてください。</li>
+<li><b>理由を言う</b>：理由の3択を選んだあと、自分の言葉で書く欄があります。書いた言葉をペアや学級で読み合うと、言語化が深まります。書かなくても進めます。</li>
+</ol>
+
+<h2>面積モード（4問）</h2>
+<table>
+<tr><th>問題</th><th>図形</th><th>面積</th><th>ねらい</th></tr>
+<tr><td>1</td><td>三角形 底辺6cm・高さ4cm</td><td>12cm<sup>2</sup></td><td>頂点を平行線上で動かしても面積は不変</td></tr>
+<tr><td>2</td><td>三角形 底辺8cm・高さ3cm</td><td>12cm<sup>2</sup></td><td>細長くしても、鈍角三角形になっても不変</td></tr>
+<tr><td>3</td><td>三角形 底辺5cm・高さ6cm</td><td>15cm<sup>2</sup></td><td>背の高い三角形でも同じ原理</td></tr>
+<tr><td>4</td><td>平行四辺形 底辺7cm・高さ4cm</td><td>28cm<sup>2</sup></td><td>倒しても底辺と高さは不変</td></tr>
+</table>
+<p>頂点は指で直接ドラッグできます。底辺の端より外側まで動かすと鈍角三角形になり、高さの破線が図形の外に出る様子も確かめられます。</p>
+
+<h2>グラフモード（4問）</h2>
+<table>
+<tr><th>問題</th><th>式</th><th>ねらい</th></tr>
+<tr><td>1</td><td><span class="var">y</span>＝<span class="var">x</span>＋<span class="var">b</span></td><td><span class="var">b</span> を変えても傾きはそのまま、上下に動く</td></tr>
+<tr><td>2</td><td><span class="var">y</span>＝2<span class="var">x</span>＋<span class="var">b</span></td><td>傾きが急でも同じ</td></tr>
+<tr><td>3</td><td><span class="var">y</span>＝−<span class="var">x</span>＋<span class="var">b</span></td><td>右下がりでも同じ</td></tr>
+<tr><td>4</td><td><span class="var">y</span>＝<span class="frac"><span class="num">1</span><span class="den">2</span></span><span class="var">x</span>＋<span class="var">b</span></td><td>傾きが分数でも同じ</td></tr>
+</table>
+<p><span class="var">b</span> は −2 から 2 まで0.5刻みで変えられます。直線を指で上下にドラッグしても動きます。元の直線（<span class="var">b</span>＝0）が薄く残り、平行移動であることが見えます。傾きの階段（右へ1、上へ <span class="var">a</span>）も表示されます。</p>
+
+<h2>設定・その他</h2>
+<ul>
+<li>効果音は画面下部の「設定」からON/OFFできます。教室ではOFFがおすすめです。</li>
+<li>進み具合は画面上部の丸印で分かります。丸印を押すとその問題へ移動できます。</li>
+<li>自分の言葉で書いた理由は、その端末の中だけに保存されます。外部へ送信されることはありません。</li>
+<li>ホーム画面に追加すると、アプリのように開けます。</li>
+</ul>
+<p>不具合が出るかもしれません。実際にご使用の際に不具合がありましたら、紹介記事のコメント欄からお知らせください。</p>
+</div>
+</body>
+</html>
